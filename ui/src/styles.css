@@ -915,6 +915,12 @@ textarea {
   color: var(--accent);
   flex: none;
 }
+.index-row .gh-status {
+  flex: none;
+}
+.index-row.unplaceable {
+  cursor: default;
+}
 .conversation .comment {
   max-width: none;
 }
