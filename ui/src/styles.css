@@ -1243,11 +1243,6 @@ textarea {
   gap: 4px;
   margin-left: 12px;
 }
-.nav-notice {
-  margin-left: 6px;
-  color: var(--muted);
-  font-size: 12px;
-}
 .submit-note {
   margin-top: 10px;
   padding: 8px 10px;

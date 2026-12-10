@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { navigable, pickNeighbor } from "../lib/nav";
+import { useCallback, useEffect, useMemo } from "react";
+import { pickNeighbor } from "../lib/nav";
 import { isResolved, type FakeThread } from "../lib/threads";
 import { threadLine, useStore } from "../store";
 
@@ -15,32 +15,30 @@ const KEYS: Record<string, [1 | -1, Kind]> = {
 /** Previous/next discussion buttons for the Diff toolbar, with the n/p and Shift+N/P keys. */
 export function DiscussionNav() {
   const { threads, resolutions, files, currentFile, lastThreadId, tab, jumpTo } = useStore();
-  const [notice, setNotice] = useState<string | null>(null);
   const fileOrder = useMemo(() => files.map((f) => f.name), [files]);
 
   const isOpen = useCallback((t: FakeThread) => !isResolved(t, resolutions.get(t.id)), [resolutions]);
-  const anyNavigable = threads.some((t) => navigable(t, fileOrder));
-  const anyOpen = threads.some((t) => navigable(t, fileOrder) && isOpen(t));
 
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 2500);
-    return () => clearTimeout(timer);
-  }, [notice]);
+  const neighbor = useCallback(
+    (dir: 1 | -1, kind: Kind) => {
+      const keep = (t: FakeThread) => kind === "any" || isOpen(t);
+      return pickNeighbor(threads, fileOrder, currentFile, lastThreadId, dir, keep);
+    },
+    [threads, fileOrder, currentFile, lastThreadId, isOpen],
+  );
+
+  const prevAny = neighbor(-1, "any");
+  const nextAny = neighbor(1, "any");
+  const prevOpen = neighbor(-1, "unresolved");
+  const nextOpen = neighbor(1, "unresolved");
 
   const go = useCallback(
     (dir: 1 | -1, kind: Kind) => {
-      const keep = (t: FakeThread) => kind === "any" || isOpen(t);
-      const target = pickNeighbor(threads, fileOrder, currentFile, lastThreadId, dir, keep);
-      if (!target?.file) {
-        const what = kind === "unresolved" ? "unresolved discussions" : "discussions";
-        setNotice(`No more ${what} ${dir === 1 ? "after" : "before"} this`);
-        return;
-      }
-      setNotice(null);
+      const target = neighbor(dir, kind);
+      if (!target?.file) return;
       jumpTo(target.file, target.side, threadLine(target), target.id);
     },
-    [threads, fileOrder, currentFile, lastThreadId, isOpen, jumpTo],
+    [neighbor, jumpTo],
   );
 
   useEffect(() => {
@@ -60,19 +58,18 @@ export function DiscussionNav() {
 
   return (
     <div className="nav-group" role="group" aria-label="Discussion navigation">
-      <button disabled={!anyNavigable} title="Previous discussion (p)" onClick={() => go(-1, "any")}>
+      <button disabled={!prevAny} title="Previous discussion (p)" onClick={() => go(-1, "any")}>
         ◀&nbsp;Discussion
       </button>
-      <button disabled={!anyNavigable} title="Next discussion (n)" onClick={() => go(1, "any")}>
+      <button disabled={!nextAny} title="Next discussion (n)" onClick={() => go(1, "any")}>
         Discussion&nbsp;▶
       </button>
-      <button disabled={!anyOpen} title="Previous unresolved discussion (Shift+P)" onClick={() => go(-1, "unresolved")}>
+      <button disabled={!prevOpen} title="Previous unresolved discussion (Shift+P)" onClick={() => go(-1, "unresolved")}>
         ◀&nbsp;Unresolved
       </button>
-      <button disabled={!anyOpen} title="Next unresolved discussion (Shift+N)" onClick={() => go(1, "unresolved")}>
+      <button disabled={!nextOpen} title="Next unresolved discussion (Shift+N)" onClick={() => go(1, "unresolved")}>
         Unresolved&nbsp;▶
       </button>
-      {notice && <span className="nav-notice">{notice}</span>}
     </div>
   );
 }
