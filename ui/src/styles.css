@@ -56,6 +56,10 @@ textarea {
   padding: 4px 10px;
   cursor: pointer;
 }
+.toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 
 .toolbar-row {
   display: flex;
