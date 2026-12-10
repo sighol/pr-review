@@ -461,6 +461,11 @@ textarea {
 .thread-head .spacer {
   flex: 1;
 }
+.thread-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
 .status {
   font-weight: 600;
 }

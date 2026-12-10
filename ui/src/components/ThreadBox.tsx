@@ -20,9 +20,18 @@ interface Props {
   outdatedAt?: number;
   /** Bumped by "Preview all" on the Review tab to switch the reply draft to preview mode. */
   previewAllTick?: number;
+  /** Put the Resolve/Reopen button after the comments instead of in the header (Summary's overall discussion). */
+  resolveAtBottom?: boolean;
 }
 
-export function ThreadBox({ thread, expanded = false, preview = false, outdatedAt, previewAllTick }: Props) {
+export function ThreadBox({
+  thread,
+  expanded = false,
+  preview = false,
+  outdatedAt,
+  previewAllTick,
+  resolveAtBottom = false,
+}: Props) {
   const { resolutions, resolveThread, reopenThread, fileByName, rangeFor, viewAsOf } = useStore();
   const resolution = resolutions.get(thread.id);
   const resolved = isResolved(thread, resolution);
@@ -74,15 +83,16 @@ export function ThreadBox({ thread, expanded = false, preview = false, outdatedA
             Hide
           </button>
         )}
-        {resolved ? (
-          <button className="action" onClick={() => reopenThread(thread)}>
-            Reopen
-          </button>
-        ) : (
-          <button className="action primary" onClick={() => resolveThread(thread)}>
-            Resolve
-          </button>
-        )}
+        {!resolveAtBottom &&
+          (resolved ? (
+            <button className="action" onClick={() => reopenThread(thread)}>
+              Reopen
+            </button>
+          ) : (
+            <button className="action primary" onClick={() => resolveThread(thread)}>
+              Resolve
+            </button>
+          ))}
       </div>
       {thread.comments.map((c, i) => {
         const isNew = newFrom !== null && i >= newFrom;
@@ -141,6 +151,19 @@ export function ThreadBox({ thread, expanded = false, preview = false, outdatedA
           </div>
         );
       })}
+      {resolveAtBottom && (
+        <div className="thread-foot">
+          {resolved ? (
+            <button className="action" onClick={() => reopenThread(thread)}>
+              Reopen
+            </button>
+          ) : (
+            <button className="action primary" onClick={() => resolveThread(thread)}>
+              Resolve
+            </button>
+          )}
+        </div>
+      )}
       <ReplyBox
         threadId={thread.id}
         fileLang={fileLang}

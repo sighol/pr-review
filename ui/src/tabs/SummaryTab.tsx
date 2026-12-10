@@ -161,7 +161,7 @@ export function SummaryTab() {
         <>
           <h2>Activity</h2>
           <div className="conversation">
-            <ThreadBox thread={conversation} />
+            <ThreadBox thread={conversation} resolveAtBottom />
           </div>
         </>
       )}
